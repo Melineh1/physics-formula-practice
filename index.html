@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPC Formula Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .formula-selector {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .formula-selector label {
+            font-size: 1.2em;
+            color: #333;
+            margin-right: 15px;
+            font-weight: 600;
+        }
+
+        select {
+            padding: 12px 20px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            min-width: 250px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #764ba2;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .questions-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .answer-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            font-size: 1em;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            width: 150px;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .unit {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .score-container {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: #e7f3ff;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .score-container h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 2em;
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        .formula-reference {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+            display: none;
+        }
+
+        .formula-reference h3 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .formula-reference p {
+            color: #856404;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            select {
+                min-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>IPC Formula Practice</h1>
+        <p class="subtitle">Master physics formulas with interactive practice</p>
+
+        <div class="formula-selector">
+            <label for="formula">Choose a formula:</label>
+            <select id="formula">
+                <option value="">-- Select a Formula --</option>
+                <option value="fma">F = ma (Force = mass × acceleration)</option>
+                <option value="pmv">p = mv (momentum = mass × velocity)</option>
+                <option value="dst">d = st (distance = speed × time)</option>
+                <option value="vat">v = at (velocity = acceleration × time)</option>
+                <option value="wfd">W = Fd (Work = Force × distance)</option>
+                <option value="ke">KE = ½mv² (Kinetic Energy)</option>
+                <option value="pe">PE = mgh (Potential Energy)</option>
+                <option value="pwt">P = W/t (Power = Work / time)</option>
+                <option value="advt">a = Δv/t (acceleration = change in velocity / time)</option>
+                <option value="density">ρ = m/V (Density = mass / volume)</option>
+                <option value="wave">v = fλ (wave speed = frequency × wavelength)</option>
+                <option value="period">T = 1/f (period = 1 / frequency)</option>
+            </select>
+        </div>
+
+        <div class="button-container">
+            <button id="generateBtn" onclick="generateQuestions()">Generate 5 Questions</button>
+        </div>
+
+        <div class="formula-reference" id="formulaRef"></div>
+
+        <div class="questions-container" id="questionsContainer"></div>
+
+        <div class="button-container" id="checkBtnContainer" style="display: none;">
+            <button id="checkBtn" onclick="checkAnswers()">Check Answers</button>
+            <button onclick="generateQuestions()">Try New Questions</button>
+        </div>
+
+        <div class="score-container" id="scoreContainer">
+            <h2>Your Score</h2>
+            <div class="score" id="score"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestions = [];
+        let currentFormula = '';
+
+        function generateQuestions() {
+            const formulaSelect = document.getElementById('formula');
+            currentFormula = formulaSelect.value;
+
+            if (!currentFormula) {
+                alert('Please select a formula first!');
+                return;
+            }
+
+            currentQuestions = [];
+            const questionsContainer = document.getElementById('questionsContainer');
+            const scoreContainer = document.getElementById('scoreContainer');
+            const checkBtnContainer = document.getElementById('checkBtnContainer');
+            const formulaRef = document.getElementById('formulaRef');
+
+            questionsContainer.innerHTML = '';
+            scoreContainer.style.display = 'none';
+
+            // Show formula reference
+            formulaRef.style.display = 'block';
+            const formulaTexts = {
+                'fma': 'F = ma (Force = mass × acceleration)',
+                'pmv': 'p = mv (momentum = mass × velocity)',
+                'dst': 'd = st (distance = speed × time)',
+                'vat': 'v = at (velocity = acceleration × time)',
+                'wfd': 'W = Fd (Work = Force × distance)',
+                'ke': 'KE = ½mv² (Kinetic Energy)',
+                'pe': 'PE = mgh (Potential Energy)',
+                'pwt': 'P = W/t (Power = Work / time)',
+                'advt': 'a = Δv/t (acceleration = change in velocity / time)',
+                'density': 'ρ = m/V (Density = mass / volume)',
+                'wave': 'v = fλ (wave speed = frequency × wavelength)',
+                'period': 'T = 1/f (period = 1 / frequency)'
+            };
+            formulaRef.innerHTML = `<h3>Formula:</h3><p>${formulaTexts[currentFormula]}</p>`;
+
+            // Generate 5 questions
+            for (let i = 0; i < 5; i++) {
+                const question = createQuestion(currentFormula);
+                currentQuestions.push(question);
+
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <div class="question-text">${i + 1}. ${question.text}</div>
+                    <div class="answer-input">
+                        <input type="number" step="0.01" id="answer${i}" placeholder="Enter answer">
+                        <span class="unit">${question.unit}</span>
+                    </div>
+                    <div class="feedback" id="feedback${i}"></div>
+                `;
+                questionsContainer.appendChild(questionDiv);
+            }
+
+            questionsContainer.style.display = 'block';
+            checkBtnContainer.style.display = 'block';
+        }
+
+        function createQuestion(formula) {
+            let question = {};
+
+            switch(formula) {
+                case 'fma':
+                    const fmaType = Math.floor(Math.random() * 3);
+                    if (fmaType === 0) { // Solve for F
+                        const mass = randomInt(2, 50);
+                        const accel = randomInt(2, 10);
+                        question = {
+                            text: `A ${mass} kg object accelerates at ${accel} m/s². What force is applied?`,
+                            answer: mass * accel,
+                            unit: 'N'
+                        };
+                    } else if (fmaType === 1) { // Solve for a
+                        const force = randomInt(20, 200, 10);
+                        const mass = randomInt(5, 50, 5);
+                        question = {
+                            text: `A force of ${force} N is applied to a ${mass} kg object. What is its acceleration?`,
+                            answer: force / mass,
+                            unit: 'm/s²'
+                        };
+                    } else { // Solve for m
+                        const force = randomInt(20, 200, 10);
+                        const accel = randomInt(2, 10);
+                        question = {
+                            text: `What mass object will accelerate at ${accel} m/s² when a ${force} N force is applied?`,
+                            answer: force / accel,
+                            unit: 'kg'
+                        };
+                    }
+                    break;
+
+                case 'pmv':
+                    const pmvType = Math.floor(Math.random() * 3);
+                    if (pmvType === 0) { // Solve for p
+                        const mass = randomDecimal(0.5, 100);
+                        const velocity = randomInt(5, 30);
+                        question = {
+                            text: `A ${mass} kg object travels at ${velocity} m/s. What is its momentum?`,
+                            answer: mass * velocity,
+                            unit: 'kg⋅m/s'
+                        };
+                    } else if (pmvType === 1) { // Solve for v
+                        const momentum = randomInt(100, 500, 50);
+                        const mass = randomInt(10, 50, 5);
+                        question = {
+                            text: `An object has momentum of ${momentum} kg⋅m/s and mass of ${mass} kg. Find its velocity.`,
+                            answer: momentum / mass,
+                            unit: 'm/s'
+                        };
+                    } else { // Solve for m
+                        const momentum = randomInt(100, 500, 20);
+                        const velocity = randomInt(5, 20);
+                        question = {
+                            text: `If an object's momentum is ${momentum} kg⋅m/s and its velocity is ${velocity} m/s, what is its mass?`,
+                            answer: momentum / velocity,
+                            unit: 'kg'
+                        };
+                    }
+                    break;
+
+                case 'dst':
+                    const dstType = Math.floor(Math.random() * 3);
+                    if (dstType === 0) { // Solve for d
+                        const speed = randomInt(10, 50, 5);
+                        const time = randomInt(5, 60, 5);
+                        question = {
+                            text: `An object travels at ${speed} m/s for ${time} seconds. How far does it go?`,
+                            answer: speed * time,
+                            unit: 'm'
+                        };
+                    } else if (dstType === 1) { // Solve for s
+                        const distance = randomInt(100, 1000, 50);
+                        const time = randomInt(5, 20);
+                        question = {
+                            text: `An object covers ${distance} m in ${time} seconds. What is its speed?`,
+                            answer: distance / time,
+                            unit: 'm/s'
+                        };
+                    } else { // Solve for t
+                        const distance = randomInt(100, 500, 50);
+                        const speed = randomInt(10, 50, 5);
+                        question = {
+                            text: `How long does it take to travel ${distance} m at ${speed} m/s?`,
+                            answer: distance / speed,
+                            unit: 's'
+                        };
+                    }
+                    break;
+
+                case 'vat':
+                    const vatType = Math.floor(Math.random() * 3);
+                    if (vatType === 0) { // Solve for v
+                        const accel = randomInt(2, 15);
+                        const time = randomInt(4, 20);
+                        question = {
+                            text: `An object accelerates at ${accel} m/s² for ${time} seconds. What final velocity does it reach?`,
+                            answer: accel * time,
+                            unit: 'm/s'
+                        };
+                    } else if (vatType === 1) { // Solve for t
+                        const velocity = randomInt(20, 100, 5);
+                        const accel = randomInt(2, 10);
+                        question = {
+                            text: `An object reaches ${velocity} m/s after accelerating at ${accel} m/s². For how long did it accelerate?`,
+                            answer: velocity / accel,
+                            unit: 's'
+                        };
+                    } else { // Solve for a
+                        const velocity = randomInt(20, 100, 5);
+                        const time = randomInt(4, 20);
+                        question = {
+                            text: `If an object's velocity increases to ${velocity} m/s after ${time} seconds, what was its acceleration?`,
+                            answer: velocity / time,
+                            unit: 'm/s²'
+                        };
+                    }
+                    break;
+
+                case 'wfd':
+                    const wfdType = Math.floor(Math.random() * 3);
+                    if (wfdType === 0) { // Solve for W
+                        const force = randomInt(10, 100, 5);
+                        const distance = randomInt(5, 50, 5);
+                        question = {
+                            text: `A force of ${force} N moves an object ${distance} m. How much work is done?`,
+                            answer: force * distance,
+                            unit: 'J'
+                        };
+                    } else if (wfdType === 1) { // Solve for F
+                        const work = randomInt(100, 1000, 50);
+                        const distance = randomInt(5, 50, 5);
+                        question = {
+                            text: `${work} J of work is done moving an object ${distance} m. What force was applied?`,
+                            answer: work / distance,
+                            unit: 'N'
+                        };
+                    } else { // Solve for d
+                        const work = randomInt(100, 1000, 50);
+                        const force = randomInt(10, 100, 5);
+                        question = {
+                            text: `A force of ${force} N does ${work} J of work. How far did the object move?`,
+                            answer: work / force,
+                            unit: 'm'
+                        };
+                    }
+                    break;
+
+                case 'ke':
+                    const keType = Math.floor(Math.random() * 3);
+                    if (keType === 0) { // Solve for KE
+                        const mass = randomInt(2, 50, 2);
+                        const velocity = randomInt(5, 30, 5);
+                        question = {
+                            text: `A ${mass} kg object moves at ${velocity} m/s. What is its kinetic energy?`,
+                            answer: 0.5 * mass * velocity * velocity,
+                            unit: 'J'
+                        };
+                    } else if (keType === 1) { // Solve for v
+                        const mass = randomInt(2, 50, 2);
+                        const ke = randomInt(100, 2000, 100);
+                        const velocity = Math.sqrt(2 * ke / mass);
+                        question = {
+                            text: `A ${mass} kg object has ${ke} J of kinetic energy. What is its velocity?`,
+                            answer: velocity,
+                            unit: 'm/s'
+                        };
+                    } else { // Solve for m
+                        const ke = randomInt(100, 2000, 100);
+                        const velocity = randomInt(5, 30, 5);
+                        question = {
+                            text: `An object moving at ${velocity} m/s has ${ke} J of kinetic energy. What is its mass?`,
+                            answer: (2 * ke) / (velocity * velocity),
+                            unit: 'kg'
+                        };
+                    }
+                    break;
+
+                case 'pe':
+                    const peType = Math.floor(Math.random() * 3);
+                    if (peType === 0) { // Solve for PE
+                        const mass = randomInt(5, 100, 5);
+                        const height = randomInt(2, 50, 2);
+                        question = {
+                            text: `A ${mass} kg object is ${height} m above the ground. What is its potential energy? (Use g = 10 m/s²)`,
+                            answer: mass * 10 * height,
+                            unit: 'J'
+                        };
+                    } else if (peType === 1) { // Solve for h
+                        const mass = randomInt(5, 100, 5);
+                        const pe = randomInt(500, 5000, 500);
+                        question = {
+                            text: `A ${mass} kg object has ${pe} J of potential energy. How high is it? (Use g = 10 m/s²)`,
+                            answer: pe / (mass * 10),
+                            unit: 'm'
+                        };
+                    } else { // Solve for m
+                        const pe = randomInt(500, 5000, 500);
+                        const height = randomInt(2, 50, 2);
+                        question = {
+                            text: `An object at ${height} m height has ${pe} J of potential energy. What is its mass? (Use g = 10 m/s²)`,
+                            answer: pe / (10 * height),
+                            unit: 'kg'
+                        };
+                    }
+                    break;
+
+                case 'pwt':
+                    const pwtType = Math.floor(Math.random() * 3);
+                    if (pwtType === 0) { // Solve for P
+                        const work = randomInt(100, 1000, 50);
+                        const time = randomInt(2, 20, 2);
+                        question = {
+                            text: `${work} J of work is done in ${time} seconds. What is the power?`,
+                            answer: work / time,
+                            unit: 'W'
+                        };
+                    } else if (pwtType === 1) { // Solve for W
+                        const power = randomInt(50, 500, 50);
+                        const time = randomInt(2, 20, 2);
+                        question = {
+                            text: `A machine with ${power} W of power operates for ${time} seconds. How much work is done?`,
+                            answer: power * time,
+                            unit: 'J'
+                        };
+                    } else { // Solve for t
+                        const work = randomInt(100, 1000, 50);
+                        const power = randomInt(50, 500, 50);
+                        question = {
+                            text: `How long does it take for a ${power} W machine to do ${work} J of work?`,
+                            answer: work / power,
+                            unit: 's'
+                        };
+                    }
+                    break;
+
+                case 'advt':
+                    const advtType = Math.floor(Math.random() * 3);
+                    if (advtType === 0) { // Solve for a
+                        const deltaV = randomInt(10, 60, 5);
+                        const time = randomInt(2, 10, 2);
+                        question = {
+                            text: `An object's velocity changes by ${deltaV} m/s in ${time} seconds. What is its acceleration?`,
+                            answer: deltaV / time,
+                            unit: 'm/s²'
+                        };
+                    } else if (advtType === 1) { // Solve for Δv
+                        const accel = randomInt(2, 10);
+                        const time = randomInt(2, 10, 2);
+                        question = {
+                            text: `An object accelerates at ${accel} m/s² for ${time} seconds. What is the change in velocity?`,
+                            answer: accel * time,
+                            unit: 'm/s'
+                        };
+                    } else { // Solve for t
+                        const deltaV = randomInt(10, 60, 5);
+                        const accel = randomInt(2, 10);
+                        question = {
+                            text: `How long does it take for velocity to change by ${deltaV} m/s with an acceleration of ${accel} m/s²?`,
+                            answer: deltaV / accel,
+                            unit: 's'
+                        };
+                    }
+                    break;
+
+                case 'density':
+                    const densityType = Math.floor(Math.random() * 3);
+                    if (densityType === 0) { // Solve for ρ
+                        const mass = randomInt(100, 1000, 50);
+                        const volume = randomInt(10, 100, 5);
+                        question = {
+                            text: `An object has a mass of ${mass} g and a volume of ${volume} cm³. What is its density?`,
+                            answer: mass / volume,
+                            unit: 'g/cm³'
+                        };
+                    } else if (densityType === 1) { // Solve for m
+                        const density = randomDecimal(0.5, 20);
+                        const volume = randomInt(10, 100, 5);
+                        question = {
+                            text: `An object has a density of ${density} g/cm³ and a volume of ${volume} cm³. What is its mass?`,
+                            answer: density * volume,
+                            unit: 'g'
+                        };
+                    } else { // Solve for V
+                        const mass = randomInt(100, 1000, 50);
+                        const density = randomDecimal(0.5, 20);
+                        question = {
+                            text: `An object has a mass of ${mass} g and a density of ${density} g/cm³. What is its volume?`,
+                            answer: mass / density,
+                            unit: 'cm³'
+                        };
+                    }
+                    break;
+
+                case 'wave':
+                    const waveType = Math.floor(Math.random() * 3);
+                    if (waveType === 0) { // Solve for v
+                        const frequency = randomInt(50, 500, 50);
+                        const wavelength = randomDecimal(0.5, 10);
+                        question = {
+                            text: `A wave has a frequency of ${frequency} Hz and a wavelength of ${wavelength} m. What is its speed?`,
+                            answer: frequency * wavelength,
+                            unit: 'm/s'
+                        };
+                    } else if (waveType === 1) { // Solve for f
+                        const speed = randomInt(300, 3000, 100);
+                        const wavelength = randomDecimal(0.5, 10);
+                        question = {
+                            text: `A wave travels at ${speed} m/s with a wavelength of ${wavelength} m. What is its frequency?`,
+                            answer: speed / wavelength,
+                            unit: 'Hz'
+                        };
+                    } else { // Solve for λ
+                        const speed = randomInt(300, 3000, 100);
+                        const frequency = randomInt(50, 500, 50);
+                        question = {
+                            text: `A wave travels at ${speed} m/s with a frequency of ${frequency} Hz. What is its wavelength?`,
+                            answer: speed / frequency,
+                            unit: 'm'
+                        };
+                    }
+                    break;
+
+                case 'period':
+                    const periodType = Math.floor(Math.random() * 2);
+                    if (periodType === 0) { // Solve for T
+                        const frequency = randomInt(2, 100, 2);
+                        question = {
+                            text: `A wave has a frequency of ${frequency} Hz. What is its period?`,
+                            answer: 1 / frequency,
+                            unit: 's'
+                        };
+                    } else { // Solve for f
+                        const period = randomDecimal(0.01, 1);
+                        question = {
+                            text: `A wave has a period of ${period} s. What is its frequency?`,
+                            answer: 1 / period,
+                            unit: 'Hz'
+                        };
+                    }
+                    break;
+            }
+
+            return question;
+        }
+
+        function randomInt(min, max, step = 1) {
+            const range = (max - min) / step;
+            return min + Math.floor(Math.random() * (range + 1)) * step;
+        }
+
+        function randomDecimal(min, max) {
+            const decimals = [0.5, 1, 1.5, 2, 2.5, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100];
+            return decimals[Math.floor(Math.random() * decimals.length)];
+        }
+
+        function checkAnswers() {
+            let correct = 0;
+            
+            for (let i = 0; i < currentQuestions.length; i++) {
+                const userAnswer = parseFloat(document.getElementById(`answer${i}`).value);
+                const correctAnswer = currentQuestions[i].answer;
+                const feedback = document.getElementById(`feedback${i}`);
+
+                if (isNaN(userAnswer)) {
+                    feedback.className = 'feedback incorrect';
+                    feedback.textContent = 'Please enter an answer';
+                } else if (Math.abs(userAnswer - correctAnswer) < 0.1) {
+                    feedback.className = 'feedback correct';
+                    feedback.textContent = '✓ Correct!';
+                    correct++;
+                } else {
+                    feedback.className = 'feedback incorrect';
+                    feedback.textContent = `✗ Incorrect. The correct answer is ${correctAnswer.toFixed(2)} ${currentQuestions[i].unit}`;
+                }
+            }
+
+            const scoreContainer = document.getElementById('scoreContainer');
+            const scoreElement = document.getElementById('score');
+            scoreElement.textContent = `${correct} / 5`;
+            scoreContainer.style.display = 'block';
+
+            // Scroll to score
+            scoreContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
